@@ -47,6 +47,7 @@ final class CatCVCell: UICollectionViewCell {
     override func prepareForReuse() {
         super.prepareForReuse()
         // 이미지가 바뀌는 것처럼 보이는 현상을 없애기 위해서 실행
+        imageView.kf.cancelDownloadTask()
         self.imageView.image = nil
     }
     
@@ -82,6 +83,11 @@ extension CatCVCell {
 extension CatCVCell {
     private func loadImage() {
         guard let urlString = self.imageUrl, let url = URL(string: urlString)  else { return }
+        if url.scheme == DemoURLProtocol.imageScheme {
+            imageView.kf.cancelDownloadTask()
+            imageView.image = UIImage(systemName: "pawprint.fill")?.withTintColor(.systemTeal, renderingMode: .alwaysOriginal)
+            return
+        }
         imageView.kf.setImage(with: url)
     }
 }

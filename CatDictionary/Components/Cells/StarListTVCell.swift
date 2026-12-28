@@ -7,6 +7,7 @@
 
 import UIKit
 import Then
+import Kingfisher
 
 final class StarListTVCell: UITableViewCell {
     
@@ -74,6 +75,11 @@ extension StarListTVCell {
 extension StarListTVCell {
     private func loadImage() {
         guard let urlString = self.imageUrl, let url = URL(string: urlString)  else { return }
+        if url.scheme == DemoURLProtocol.imageScheme {
+            catImage.kf.cancelDownloadTask()
+            catImage.image = UIImage(systemName: "pawprint.fill")?.withTintColor(.systemTeal, renderingMode: .alwaysOriginal)
+            return
+        }
         catImage.kf.setImage(with: url)
     }
 }
