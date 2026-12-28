@@ -26,7 +26,6 @@ class ExploreVC: UIViewController {
         
         initNetworking()
         
-        showErrorAlert(err: NetworkManager.NetworkErr.notAllowedStatusCode(statusCode: 404))
     }
     
     override func viewWillAppear(_ animated: Bool) {

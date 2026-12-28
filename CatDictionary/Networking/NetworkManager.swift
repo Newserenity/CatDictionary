@@ -30,7 +30,9 @@ final class NetworkManager {
     var session: Session
     
     private init() {
-        session = Session(interceptor: interceptors)
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [DemoURLProtocol.self]
+        session = Session(configuration: configuration, interceptor: interceptors)
     }
     
     func fetchMainCatList(completion: @escaping (_ : CatExploreRes?, Error?) -> Void) {
@@ -97,6 +99,79 @@ final class NetworkManager {
                     let err = NetworkErr.unknown(err: error)
                     completion(nil, err)
                 }
+        }
+    }
+}
+
+
+// Key-free sample transport. Only this session uses the fixture protocol;
+// all HTTP(S) requests made through it are handled locally, including errors.
+final class DemoURLProtocol: URLProtocol {
+    static let imageScheme = "catdictionary-demo"
+
+    override class func canInit(with request: URLRequest) -> Bool {
+        guard let scheme = request.url?.scheme?.lowercased() else { return false }
+        return scheme == "http" || scheme == "https"
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest {
+        request
+    }
+
+    override func startLoading() {
+        guard let url = request.url else {
+            client?.urlProtocol(self, didFailWithError: URLError(.badURL))
+            return
+        }
+
+        let (status, body) = Self.fixture(for: request)
+        do {
+            let data = try JSONSerialization.data(withJSONObject: body)
+            guard let response = HTTPURLResponse(
+                url: url, statusCode: status, httpVersion: "HTTP/1.1",
+                headerFields: ["Content-Type": "application/json"]
+            ) else {
+                client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+                return
+            }
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: data)
+            client?.urlProtocolDidFinishLoading(self)
+        } catch {
+            client?.urlProtocol(self, didFailWithError: error)
+        }
+    }
+
+    override func stopLoading() {}
+
+    static func fixture(for request: URLRequest) -> (Int, Any) {
+        guard let url = request.url,
+              url.host == "api.thecatapi.com",
+              request.httpMethod == "GET" else {
+            return (405, ["error": "Demo mode: read-only"])
+        }
+        switch url.path {
+        case "/v1/images/search":
+            let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+            let limit = query?.first(where: { $0.name == "limit" })?.value
+            let requested = limit.flatMap { Int($0) } ?? 21
+            let count = max(0, min(requested, 21))
+            return (200, (0..<count).map { index in
+                ["id": "demo-\(index + 1)", "url": "\(imageScheme)://cat/\(index + 1)"]
+            })
+        case "/v1/categories":
+            return (200, [
+                ["id": 1, "name": "Boxes"],
+                ["id": 2, "name": "Sleep"],
+                ["id": 3, "name": "Play"]
+            ] as [[String: Any]])
+        case "/v1/favourites":
+            return (200, [
+                ["id": 1, "created_at": "2023-05-17T00:00:00Z",
+                 "image": ["id": "demo-1", "url": "\(imageScheme)://cat/1"]]
+            ] as [[String: Any]])
+        default:
+            return (404, ["error": "Demo fixture not found"])
         }
     }
 }

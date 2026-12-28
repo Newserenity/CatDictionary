@@ -11,7 +11,6 @@
 		3D26B9432A0E3F7700EAB059 /* NetworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D26B9422A0E3F7700EAB059 /* NetworkManager.swift */; };
 		3D26B9452A0E49A500EAB059 /* BaseInterceptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D26B9442A0E49A500EAB059 /* BaseInterceptor.swift */; };
 		3D26B9492A0E8CE100EAB059 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D26B9482A0E8CE100EAB059 /* Router.swift */; };
-		3D26B94B2A0F2CF900EAB059 /* Config.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 3D26B94A2A0F2CF900EAB059 /* Config.xcconfig */; };
 		3D26B94F2A0F706000EAB059 /* CatExplore+Res.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D26B94E2A0F706000EAB059 /* CatExplore+Res.swift */; };
 		3D4D8F112A166182000B8877 /* CatGroupV.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D4D8F102A166182000B8877 /* CatGroupV.swift */; };
 		3D759CFD2A0B4F180031829F /* UIViewDashedBorder+Ext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D759CFC2A0B4F180031829F /* UIViewDashedBorder+Ext.swift */; };
@@ -392,7 +391,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				3DB768112A07B365009AFB08 /* LaunchScreen.storyboard in Resources */,
-				3D26B94B2A0F2CF900EAB059 /* Config.xcconfig in Resources */,
 				3DB7680E2A07B365009AFB08 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

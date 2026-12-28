@@ -41,7 +41,7 @@ extension StarListVC {
     // self stored property
     fileprivate func configProperty() {
         self.view.backgroundColor = .white
-        self.title = "Star" // navbar title
+        self.title = "Star (Demo)" // navbar title
     }
 }
 
